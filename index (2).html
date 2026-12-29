@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F4EF">
+<title>Spreekmaat — تدريب محادثة هولندية</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232E6B62'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Georgia,serif' fill='%23F6F4EF' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F6F4EF; --surface:#FFFFFF; --surface-2:#FBF9F5;
+  --ink:#1C2530; --muted:#6B7785; --line:#E7E2D8;
+  --accent:#2E6B62; --accent-2:#3E8578; --accent-soft:#E4EFEC;
+  --orange:#DF7A3B; --orange-soft:#FBEDE2;
+  --ok:#2E7D5B; --ok-soft:#E5F1EA; --warn:#B96A25; --warn-soft:#FBF0E1;
+  --r:18px; --shadow:0 1px 2px rgba(28,37,48,.05), 0 8px 24px rgba(28,37,48,.06);
+  --font:"Segoe UI", "Noto Kufi Arabic", "Noto Sans Arabic", Tahoma, system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font); background:var(--bg); color:var(--ink);
+  font-size:16px; line-height:1.55; min-height:100dvh;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button{font-family:inherit; cursor:pointer; border:0; background:none; color:inherit}
+.wrap{max-width:640px; margin:0 auto; padding:0 16px}
+.screen{display:none}
+.screen.active{display:block}
+
+/* ---------- home ---------- */
+.hero{padding:26px 0 6px; text-align:center}
+.brand{display:flex; align-items:center; justify-content:center; gap:10px}
+.logo{
+  width:44px;height:44px;border-radius:14px;background:linear-gradient(150deg,var(--accent),var(--accent-2));
+  color:#F6F4EF; font-family:Georgia,serif; font-size:24px; display:grid;place-items:center;
+  box-shadow:var(--shadow);
+}
+.brand h1{font-size:24px; margin:0; letter-spacing:.2px}
+.brand .nl{font-size:12px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase}
+.hero p{margin:12px auto 0; max-width:420px; color:var(--muted); font-size:14.5px}
+.hero .chips{display:flex; gap:8px; justify-content:center; margin-top:14px; flex-wrap:wrap}
+.chip{background:var(--accent-soft); color:var(--accent); font-size:12.5px; padding:6px 12px; border-radius:999px}
+.section-title{display:flex; align-items:baseline; justify-content:space-between; margin:26px 2px 12px}
+.section-title h2{font-size:16px; margin:0}
+.section-title span{font-size:12.5px; color:var(--muted)}
+.cards{display:grid; gap:10px; padding-bottom:28px}
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+  padding:14px 14px; display:flex; align-items:center; gap:13px; text-align:right;
+  box-shadow:var(--shadow); transition:transform .12s ease, border-color .12s ease;
+  width:100%;
+}
+.card:active{transform:scale(.99)}
+.card .ic{
+  width:46px;height:46px;border-radius:14px;background:var(--surface-2); border:1px solid var(--line);
+  display:grid;place-items:center; font-size:22px; flex:0 0 auto;
+}
+.card .meta{flex:1; min-width:0}
+.card .meta b{display:block; font-size:15.5px; font-weight:600}
+.card .meta .nl{display:block; font-size:12.5px; color:var(--muted); margin-top:1px; letter-spacing:.2px}
+.card .side{display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex:0 0 auto}
+.lvl{font-size:11px; font-weight:700; letter-spacing:.4px; color:var(--accent); background:var(--accent-soft); padding:3px 8px; border-radius:8px}
+.done{font-size:11px; color:var(--ok); background:var(--ok-soft); padding:3px 8px; border-radius:8px}
+.footnote{text-align:center; color:var(--muted); font-size:12px; padding:0 8px 30px; line-height:1.7}
+
+/* ---------- chat ---------- */
+#chat{display:none; min-height:100dvh; flex-direction:column}
+#chat.active{display:flex}
+.topbar{
+  position:sticky; top:0; z-index:5; background:rgba(246,244,239,.92); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line); padding:10px 12px 9px;
+}
+.topbar .row{display:flex; align-items:center; gap:10px}
+.iconbtn{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--surface); border:1px solid var(--line); font-size:16px}
+.topbar .title{flex:1; min-width:0}
+.topbar .title b{display:block; font-size:14.5px}
+.topbar .title span{display:block; font-size:11.5px; color:var(--muted)}
+.scorechip{font-size:12px; font-weight:700; color:var(--accent); background:var(--accent-soft); padding:6px 10px; border-radius:10px; white-space:nowrap}
+.progress{height:6px; background:#E9E4DA; border-radius:99px; margin-top:9px; overflow:hidden}
+.progress i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:99px; transition:width .35s ease}
+
+.thread{flex:1; padding:16px 12px 8px; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; overflow-y:auto}
+.msg{max-width:88%; border-radius:16px; padding:10px 13px; font-size:15px; animation:pop .22s ease}
+@keyframes pop{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+.msg.app{align-self:flex-start; background:var(--surface); border:1px solid var(--line); border-bottom-right-radius:6px}
+.msg.user{align-self:flex-end; background:var(--accent); color:#fff; border-bottom-left-radius:6px}
+.msg.user.bad{background:var(--orange)}
+.msg .nl{font-weight:600; letter-spacing:.2px; direction:ltr; text-align:right; unicode-bidi:plaintext}
+.msg .sub{font-size:12.5px; color:var(--muted); margin-top:5px}
+.msg.user .sub{color:rgba(255,255,255,.8)}
+.msg .tools{display:flex; gap:6px; margin-top:9px; flex-wrap:wrap}
+.tbtn{font-size:12px; padding:6px 10px; border-radius:9px; background:var(--surface-2); border:1px solid var(--line); color:var(--ink)}
+.tbtn.ghost{background:transparent}
+.arline{margin-top:8px; font-size:13.5px; color:var(--muted); display:none; border-top:1px dashed var(--line); padding-top:8px}
+.arline.show{display:block}
+.fb{border-radius:14px; padding:11px 13px; font-size:14px; animation:pop .22s ease; max-width:92%}
+.fb.ok{align-self:flex-start; background:var(--ok-soft); border:1px solid #CDE4D8; color:#1F5E43}
+.fb.warn{align-self:flex-start; background:var(--warn-soft); border:1px solid #F0DCC0; color:#7A4A18}
+.fb b{font-weight:700}
+.fb .ex{direction:ltr; text-align:right; font-weight:700; font-size:15px; margin:6px 0 2px; color:var(--ink); unicode-bidi:plaintext}
+.fb .why{margin-top:4px; color:#7A4A18}
+.fb .row{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+.fb .row .tbtn{background:#fff}
+
+/* composer */
+.composer{
+  position:sticky; bottom:0; background:linear-gradient(to top, var(--bg) 72%, rgba(246,244,239,.6));
+  padding:8px 12px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid transparent;
+}
+.micwrap{display:flex; align-items:center; gap:14px; justify-content:center}
+.mic{
+  width:82px;height:82px;border-radius:50%; flex:0 0 auto;
+  background:linear-gradient(150deg,#E68B4D,var(--orange)); color:#fff;
+  display:grid;place-items:center; box-shadow:0 10px 24px rgba(223,122,59,.32);
+  position:relative; transition:transform .12s ease, box-shadow .2s ease;
+}
+.mic:active{transform:scale(.96)}
+.mic svg{width:34px;height:34px; fill:#fff}
+.mic.listening{background:linear-gradient(150deg,#C9532C,#B03E1C); box-shadow:0 0 0 0 rgba(201,83,44,.45)}
+.mic.listening::after{
+  content:""; position:absolute; inset:-8px; border-radius:50%; border:2px solid rgba(201,83,44,.45);
+  animation:ring 1.5s ease-out infinite;
+}
+@keyframes ring{0%{transform:scale(.95); opacity:.9} 100%{transform:scale(1.25); opacity:0}}
+.mic[disabled]{opacity:.55; box-shadow:none}
+.hintline{font-size:12.5px; color:var(--muted); text-align:center; margin-top:8px; min-height:18px}
+.hintline.live{color:var(--accent); font-weight:600}
+.wave{display:flex; gap:3px; align-items:flex-end; height:26px}
+.wave i{width:3px; background:var(--orange); border-radius:2px; height:6px; opacity:0; transition:opacity .2s}
+.wave.on i{animation:wv .9s ease-in-out infinite; opacity:1}
+.wave.on i:nth-child(2){animation-delay:.12s}
+.wave.on i:nth-child(3){animation-delay:.24s}
+.wave.on i:nth-child(4){animation-delay:.36s}
+.wave.on i:nth-child(5){animation-delay:.48s}
+@keyframes wv{0%,100%{height:6px} 50%{height:24px}}
+.typebar{display:none; gap:8px; margin-top:10px}
+.typebar.show{display:flex}
+.typebar input{
+  flex:1; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--surface);
+  font-family:inherit; font-size:15px; color:var(--ink); direction:ltr; text-align:left;
+}
+.typebar input:focus{outline:2px solid var(--accent-soft); border-color:var(--accent-2)}
+.typebar button{padding:0 16px; border-radius:12px; background:var(--accent); color:#fff; font-size:14px; font-weight:600}
+
+/* ---------- result ---------- */
+#result{display:none; padding:34px 16px 40px; text-align:center}
+#result.active{display:block}
+.ring{width:150px;height:150px;margin:6px auto 0; position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute; inset:0; display:grid; place-items:center; font-size:32px; font-weight:700; color:var(--accent)}
+.ring .num small{display:block; font-size:11px; color:var(--muted); font-weight:500; margin-top:2px}
+#result h2{font-size:20px; margin:18px 0 6px}
+#result .line{color:var(--muted); font-size:14.5px; margin:0 auto; max-width:400px}
+.stats{display:flex; gap:10px; justify-content:center; margin:20px 0 8px; flex-wrap:wrap}
+.stat{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 16px; min-width:92px}
+.stat b{display:block; font-size:18px}
+.stat span{font-size:11.5px; color:var(--muted)}
+.actions{display:grid; gap:10px; margin:22px auto 0; max-width:420px}
+.btn{padding:14px; border-radius:14px; font-size:15px; font-weight:600; background:var(--surface); border:1px solid var(--line)}
+.btn.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+.review{text-align:right; margin:26px auto 0; max-width:460px; display:grid; gap:8px}
+.rev{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:13.5px}
+.rev .q{direction:ltr; text-align:right; font-weight:600; unicode-bidi:plaintext}
+.rev .a{color:var(--muted); font-size:12.5px; margin-top:3px}
+.rev .tag{font-size:11px; padding:2px 7px; border-radius:6px; margin-inline-start:6px}
+.rev.ok .tag{background:var(--ok-soft); color:var(--ok)}
+.rev.bad .tag{background:var(--warn-soft); color:var(--warn)}
+</style>
+</head>
+<body>
+
+<!-- ================= HOME ================= -->
+<section id="home" class="screen active">
+  <div class="wrap">
+    <header class="hero">
+      <div class="brand">
+        <div class="logo">S</div>
+        <div>
+          <h1>Spreekmaat</h1>
+          <div class="nl">Nederlands spreken</div>
+        </div>
+      </div>
+      <p>اتكلم هولندي بصوتك. البرنامج بيقول الجملة، انت بترد، وهو يقولك صح ولا محتاج تعديل ويصححلك ويكمّل معاك.</p>
+      <div class="chips">
+        <span class="chip">٧ مواقف من الحياة في هولندا</span>
+        <span class="chip">A1 – A2</span>
+        <span class="chip">مجاني بدون حساب</span>
+      </div>
+    </header>
+
+    <div class="section-title">
+      <h2>اختار موقف</h2>
+      <span id="homeProgress"></span>
+    </div>
+    <div class="cards" id="cards"></div>
+
+    <div class="footnote">
+      ابدأ المايك واتكلم عادي. لو المايك مش شغال، استخدم خانة الكتابة تحت.<br>
+      كل جملة ليها زرار «المعنى» بالعربي وزرار تسمعها تاني أو أبطأ.
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHAT ================= -->
+<section id="chat" class="screen">
+  <div class="topbar">
+    <div class="row">
+      <button class="iconbtn" id="backBtn" aria-label="رجوع">→</button>
+      <div class="title">
+        <b id="chatTitle">—</b>
+        <span id="chatSub">—</span>
+      </div>
+      <div class="scorechip" id="scoreChip">٠ / ٠</div>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+  </div>
+
+  <div class="thread" id="thread"></div>
+
+  <div class="composer">
+    <div class="micwrap">
+      <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i></div>
+      <button class="mic" id="micBtn" aria-label="اتكلم">
+        <svg viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.92V20H8.5a1 1 0 1 0 0 2h7a1 1 0 1 0 0-2H13v-2.58A6 6 0 0 0 18 11.5Z"/></svg>
+      </button>
+      <div class="wave" id="wave2" style="visibility:hidden"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="hintline" id="hintline">دوس على المايك ورد بالهولندي</div>
+    <div class="typebar" id="typebar">
+      <input id="typeInput" type="text" placeholder="اكتب ردك بالهولندي..." autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="sendBtn">ابعت</button>
+    </div>
+    <div style="text-align:center;margin-top:6px">
+      <button class="tbtn ghost" id="switchInput">أكتب بدل المايك</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RESULT ================= -->
+<section id="result" class="screen">
+  <div class="wrap">
+    <div class="ring">
+      <svg width="150" height="150">
+        <circle cx="75" cy="75" r="66" fill="none" stroke="#E9E4DA" stroke-width="12"></circle>
+        <circle id="ringFill" cx="75" cy="75" r="66" fill="none" stroke="#2E6B62" stroke-width="12"
+                stroke-linecap="round" stroke-dasharray="414.7" stroke-dashoffset="414.7"></circle>
+      </svg>
+      <div class="num"><div id="ringNum">٠٪</div><small>صح</small></div>
+    </div>
+    <h2 id="resTitle">خلصت الموقف</h2>
+    <p class="line" id="resLine">—</p>
+    <div class="stats">
+      <div class="stat"><b id="stOk">٠</b><span>جملة صح</span></div>
+      <div class="stat"><b id="stBad">٠</b><span>محتاجة تعديل</span></div>
+      <div class="stat"><b id="stTotal">٠</b><span>إجمالي الجمل</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="againBtn">أعد نفس الموقف</button>
+      <button class="btn" id="nextBtn">موقف تاني</button>
+      <button class="btn" id="homeBtn">كل المواقف</button>
+    </div>
+    <div class="review" id="review"></div>
+  </div>
+</section>
+
+<script>
+/* ============================================================
+   CONTENT — 7 scenarios, A1/A2.  Turn format:
+   [ promptDutch, promptArabic, modelAnswerDutch, modelAnswerArabic,
+     tipArabic, acceptedPhrases[], keywords[] ]
+   ============================================================ */
+const SC = [
+{ key:"intro", ar:"تعرّف عن نفسك", nl:"Jezelf voorstellen", lv:"A1", ic:"👋", t:[
+ ["Hallo! Ik heet Sanne. Hoe heet jij?",
+  "أهلاً! أنا ساندي. إسمك إيه؟",
+  "Ik heet Mohamed.",
+  "أنا اسمي محمد.",
+  "عشان تقول اسمك: Ik heet + الاسم، أو Mijn naam is + الاسم، أو Ik ben + الاسم.",
+  ["ik heet","mijn naam is","ik ben"],["heet","naam","ben"]],
+ ["Aangenaam! Waar kom je vandaan?",
+  "تشرفنا! انت منين؟",
+  "Ik kom uit Egypte.",
+  "أنا من مصر.",
+  "بلد الأصل: Ik kom uit + البلد. مثال: Ik kom uit Egypte.",
+  ["ik kom uit","ik ben uit","uit egypte"],["kom","uit","egypte"]],
+ ["En waar woon je nu?",
+  "وساكن فين دلوقتي؟",
+  "Ik woon in Rotterdam.",
+  "أنا ساكن في روتردام.",
+  "مكان السكن: Ik woon in + المدينة. استخدم woon (أسكن) مش kom.",
+  ["ik woon in","ik woon"],["woon","in"]],
+ ["Wat doe je voor werk?",
+  "بتشتغل إيه؟",
+  "Ik werk als ingenieur.",
+  "أنا بشتغل مهندس.",
+  "الوظيفة: Ik werk als + الوظيفة، أو Ik werk bij + اسم الشركة.",
+  ["ik werk als","ik werk bij","ik ben ingenieur","ik studeer","ik werk"],["werk","ingenieur","bij","als"]],
+ ["Hoe lang woon je al in Nederland?",
+  "بقالك قد إيه ساكن في هولندا؟",
+  "Ik woon hier twee jaar.",
+  "أنا ساكن هنا سنتين.",
+  "المدة: Ik woon hier + المدة. jaar = سنة، maanden = شهور، jaar = سنين.",
+  ["ik woon hier","jaar","maanden","een half jaar"],["woon","jaar","maanden","hier"]],
+ ["Spreek je ook Engels?",
+  "بتتكلم إنجليزي كمان؟",
+  "Ja, ik spreek Engels en een beetje Nederlands.",
+  "أيوه، بتكلم إنجليزي وشوية هولندي.",
+  "اللغات: Ik spreek + اللغة. «شوية» = een beetje.",
+  ["ik spreek","een beetje","ja","engels","nederlands"],["spreek","engels","beetje","nederlands","ja"]],
+ ["Leuk! Tot ziens en veel succes!",
+  "جميل! سلام وربنا يوفقك!",
+  "Bedankt, tot ziens!",
+  "شكراً، سلام!",
+  "الوداع: Tot ziens (رسمي) أو Doei / Dag (ودّي).",
+  ["tot ziens","doei","dag","tot straks","bedankt","dank"],["tot","ziens","doei","dag","bedankt"]]
+]},
+
+{ key:"bakker", ar:"في المخبز", nl:"In de bakkerij", lv:"A1", ic:"🥖", t:[
+ ["Goedemorgen! Wat mag het zijn?",
+  "صباح الخير! تأمر إيه؟",
+  "Goedemorgen, ik wil graag een brood.",
+  "صباح الخير، عايز رغيف عيش.",
+  "الطلب: Ik wil graag + الحاجة. graag معناها «من فضلك/بحب» وبتخلي الطلب أذوق.",
+  ["ik wil","mag ik","graag","ik neem"],["wil","graag","mag","neem","brood"]],
+ ["Wit of bruin brood?",
+  "عيش أبيض ولا أسمر؟",
+  "Bruin brood, alstublieft.",
+  "عيش أسمر، لو سمحت.",
+  "الاختيار: wit = أبيض، bruin = أسمر، volkoren = بلدي/كامل.",
+  ["bruin","wit","volkoren"],["bruin","wit","volkoren"]],
+ ["Nog iets erbij? We hebben verse croissants.",
+  "تحب حاجة كمان؟ عندنا كرواسون طازة.",
+  "Nee, dank u. Alleen het brood.",
+  "لا شكراً. العيش بس.",
+  "الرفض المهذب: Nee, dank u. ولو عايز بس حاجة واحدة: alleen + الحاجة.",
+  ["nee","dank u","alleen","niets","croissant","ja"],["nee","dank","alleen","croissant","niets"]],
+ ["Dat is dan drie euro vijftig. Hoe wilt u betalen?",
+  "يبقى تلاتة يورو وخمسين. هتدفع إزاي؟",
+  "Ik wil graag pinnen.",
+  "عايز أدفع بالكارت.",
+  "الدفع: pinnen = بالكارت/البنك، contant = كاش.",
+  ["pinnen","contant","kaart","ik betaal"],["pinnen","contant","kaart","betaal"]],
+ ["Prima, doet u uw kaart hier.",
+  "تمام، حط الكارت هنا.",
+  "Ja, alstublieft.",
+  "أيوه، اتفضل.",
+  "رد قصير ومهذب: Ja, alstublieft = أيوه لو سمحت.",
+  ["alstublieft","ok","gedaan","hier"],["alstublieft","ok","gedaan","hier"]],
+ ["Wilt u een bonnetje?",
+  "عايز إيصال؟",
+  "Nee, dank u, niet nodig.",
+  "لا شكراً، مش محتاج.",
+  "bonnetje = إيصال. «مش محتاج» = niet nodig.",
+  ["nee","ja","niet nodig","graag"],["nee","ja","nodig","graag","bonnetje"]],
+ ["Fijne dag nog!",
+  "يوم سعيد!",
+  "Dank u, jij ook een fijne dag!",
+  "شكراً، وانت كمان يوم سعيد!",
+  "الرد على التمني: Jij ook! أو Insgelijks!",
+  ["jij ook","insgelijks","tot ziens","dank"],["jij","ook","insgelijks","ziens","dank"]]
+]},
+
+{ key:"station", ar:"في محطة القطر", nl:"Op het station", lv:"A2", ic:"🚆", t:[
+ ["Goedemiddag, waarmee kan ik u helpen?",
+  "مساء الخير، أساعدك في إيه؟",
+  "Ik wil graag een kaartje naar Utrecht.",
+  "عايز تذكرة لـ أوتريخت.",
+  "تذكرة: een kaartje naar + المدينة. لاحظ kaartje (تصغير) هي الكلمة المستخدمة للتذكرة.",
+  ["ik wil","kaartje naar","mag ik","een kaartje"],["kaartje","naar","wil","graag"]],
+ ["Enkele reis of retour?",
+  "ذهاب فقط ولا ذهاب وعودة؟",
+  "Een retour, alstublieft.",
+  "ذهاب وعودة، لو سمحت.",
+  "enkele reis = اتجاه واحد، retour = رايح جاي.",
+  ["enkele reis","retour","heen en terug"],["enkele","retour","heen","terug"]],
+ ["Voor vandaag of voor morgen?",
+  "لليوم ولا بكرة؟",
+  "Voor vandaag, graag.",
+  "لليوم، لو سمحت.",
+  "voor + الوقت: voor vandaag / voor morgen.",
+  ["vandaag","morgen","nu"],["vandaag","morgen","nu"]],
+ ["De trein vertrekt om tien over half drie van spoor vijf.",
+  "القطر بيقوم الساعة ٢:٤٠ من رصيف ٥.",
+  "Hoe laat komt de trein aan in Utrecht?",
+  "القطر بيوصل أوتريخت الساعة كام؟",
+  "سؤال عن الوصول: Hoe laat komt de trein aan? (aan = يوصل). vertrek = قيام.",
+  ["hoe laat","aankomst","hoe lang duurt","komt aan"],["hoe","laat","aankomst","duurt","aan"]],
+ ["U bent er over ongeveer een uur.",
+  "هتوصل بعد حوالي ساعة.",
+  "Bedankt, een uur dus.",
+  "شكراً، يبقى ساعة.",
+  "«يبقى/إذن» في الآخر: dus. مثال: Een uur dus.",
+  ["dank","bedankt","ok","duurt","uur"],["dank","bedankt","uur","ok","duurt"]],
+ ["Wilt u een eerste of tweede klas?",
+  "عايز درجة أولى ولا تانية؟",
+  "Tweede klas, graag.",
+  "الدرجة التانية، لو سمحت.",
+  "eerste klas = أولى، tweede klas = تانية.",
+  ["tweede klas","eerste klas","tweede","eerste"],["tweede","eerste","klas"]],
+ ["Dat is twaalf euro. Fijne reis!",
+  "يبقى اتناشر يورو. رحلة سعيدة!",
+  "Bedankt, tot ziens!",
+  "شكراً، سلام!",
+  "Fijne reis = رحلة سعيدة. الرد: Bedankt, tot ziens!",
+  ["dank","bedankt","tot ziens","fijne reis"],["dank","bedankt","ziens","reis"]]
+]},
+
+{ key:"weg", ar:"تسأل عن عنوان", nl:"De weg vragen", lv:"A1", ic:"🧭", t:[
+ ["Hallo, kan ik u helpen?",
+  "أهلاً، أقدر أساعدك؟",
+  "Ja, ik zoek de apotheek.",
+  "أيوه، بدور على الصيدلية.",
+  "السؤال عن مكان: Ik zoek + المكان، أو Waar is + المكان؟",
+  ["ik zoek","waar is","hoe kom ik"],["zoek","waar","kom","apotheek"]],
+ ["Die is niet ver van hier. Waar moet u precies zijn?",
+  "قريبة من هنا. رايح فين بالظبط؟",
+  "Ik moet naar de Dorpsstraat.",
+  "أنا رايح شارع الدوربسترات.",
+  "Ik moet naar + المكان = أنا محتاج أروح + المكان.",
+  ["ik moet naar","ik moet","naar de"],["moet","naar","straat"]],
+ ["Loopt u rechtdoor en dan de tweede straat links.",
+  "امشي على طول وبعدين تاني شارع شمال.",
+  "Rechtdoor en dan de tweede straat links, toch?",
+  "على طول وبعدين تاني شارع شمال، صح؟",
+  "تأكيد الكلام: تحط toch? في الآخر = «صح؟».",
+  ["rechtdoor","links","tweede","ok"],["rechtdoor","links","tweede","straat"]],
+ ["Ja, precies. En dan ziet u het aan de rechterkant.",
+  "أيوه بالظبط. وبعدين هتلاقيها على اليمين.",
+  "Is het ver lopen?",
+  "المشوار بعيد؟",
+  "سؤال عن المسافة: Is het ver lopen?",
+  ["is het ver","hoe ver","rechts","dank"],["ver","hoe","rechts","lopen"]],
+ ["Nee, ongeveer vijf minuten.",
+  "لا، حوالي خمس دقايق.",
+  "Oké, vijf minuten. Dank u wel.",
+  "تمام، خمس دقايق. شكراً.",
+  "ongeveer = حوالي. رد مختصر: Oké, ... Dank u wel.",
+  ["dank","ok","vijf","minuten"],["dank","vijf","minuten","ok"]],
+ ["Weet u het zeker? Het is naast de supermarkt.",
+  "متأكد؟ هي جنب السوبر ماركت.",
+  "Ja, naast de supermarkt. Dat weet ik.",
+  "أيوه، جنب السوبر ماركت. أنا عارف.",
+  "naast = جنب. Dat weet ik = أنا عارف ده.",
+  ["ja","naast","zeker","weet ik"],["ja","naast","supermarkt","weet"]],
+ ["Graag gedaan. Fijne dag!",
+  "العفو. يوم سعيد!",
+  "Bedankt, fijne dag!",
+  "شكراً، يوم سعيد!",
+  "Graag gedaan = العفو. الرد: Bedankt, jij ook!",
+  ["jij ook","dank","bedankt","fijne dag"],["dank","bedankt","fijne","dag","ook"]]
+]},
+
+{ key:"dokter", ar:"عند الدكتور", nl:"Bij de dokter", lv:"A2", ic:"🩺", t:[
+ ["Goedemorgen, wat kan ik voor u doen?",
+  "صباح الخير، أشوفلك إيه؟",
+  "Ik heb pijn aan mijn keel.",
+  "عندي ألم في زوري.",
+  "الشكوى: Ik heb pijn aan mijn + العضو. keel = زور، hoofd = راس، rug = ضهر.",
+  ["ik heb pijn","pijn aan","ik ben ziek","ik voel me niet lekker"],["pijn","keel","ziek","voel"]],
+ ["Hoe lang heeft u daar al last van?",
+  "بقالك قد إيه حاسس بكده؟",
+  "Sinds drie dagen.",
+  "من تلات أيام.",
+  "من إمتى: Sinds + المدة. dagen = أيام، weken = أسابيع.",
+  ["sinds","dagen","weken","een week"],["sinds","dagen","weken","week"]],
+ ["Heeft u ook koorts?",
+  "عندك سخونية كمان؟",
+  "Ja, ik heb ook koorts.",
+  "أيوه، عندي سخونية كمان.",
+  "koorts = سخونية. ook = كمان.",
+  ["ja","nee","koorts","geen koorts"],["ja","nee","koorts"]],
+ ["Gebruikt u medicijnen?",
+  "بتاخد أدوية؟",
+  "Nee, ik gebruik geen medicijnen.",
+  "لا، مش باخد أدوية.",
+  "النفي: geen + الاسم. gebruik = أستخدم/باخد.",
+  ["nee","ja","geen medicijnen","ik gebruik"],["nee","ja","geen","medicijnen","gebruik"]],
+ ["Ik schrijf een recept voor u uit. Neem drie keer per dag een tablet.",
+  "هكتبلك روشتة. خد قرص تلات مرات في اليوم.",
+  "Hoeveel tabletten per dag?",
+  "كام قرص في اليوم؟",
+  "سؤال عن الكمية: Hoeveel + اسم؟",
+  ["hoeveel","drie keer","per dag","hoe vaak"],["hoeveel","keer","dag","tabletten"]],
+ ["Drie keer per dag, na het eten.",
+  "تلات مرات في اليوم، بعد الأكل.",
+  "Oké, drie keer per dag na het eten.",
+  "تمام، تلات مرات في اليوم بعد الأكل.",
+  "إعادة التأكيد مهمة عند الدكتور: كرر الجرعة.",
+  ["drie keer","na het eten","ok","per dag"],["drie","keer","eten","ok","dag"]],
+ ["Belt u terug als het niet beter wordt.",
+  "اتصل تاني لو مجبتش نتيجة.",
+  "Ja, ik bel terug als het niet beter wordt.",
+  "أيوه، هتصل تاني لو مجبتش نتيجة.",
+  "als = لو. beter worden = يتحسن.",
+  ["ik bel","ja","als het niet beter","terug"],["bel","terug","als","beter","ja"]]
+]},
+
+{ key:"werk", ar:"مقابلة شغل", nl:"Sollicitatiegesprek", lv:"A2", ic:"💼", t:[
+ ["Welkom! Ga zitten. Vertel eens iets over uzelf.",
+  "أهلاً بيك! اقعد. احكيلي شوية عن نفسك.",
+  "Ik ben Mohamed en ik kom uit Egypte.",
+  "أنا محمد وجاي من مصر.",
+  "ابدأ بالاسم والبلد: Ik ben + الاسم en ik kom uit + البلد.",
+  ["ik ben","ik heet","ik kom uit","mijn naam"],["ben","heet","kom","uit"]],
+ ["Waarom wilt u bij ons werken?",
+  "ليه عايز تشتغل معانا؟",
+  "Omdat ik graag in de techniek wil werken en jullie bedrijf is interessant.",
+  "لأني بحب أشتغل في مجال الهندسة وشركتكم مثيرة للاهتمام.",
+  "السبب: Omdat + جملة كاملة (الفعل في الآخر في الجملة التابعة).",
+  ["omdat","ik wil","interesse","leuk vind"],["omdat","wil","interessant","werken"]],
+ ["Wat zijn uw sterke punten?",
+  "إيه نقاط قوتك؟",
+  "Ik ben nauwkeurig en ik leer snel.",
+  "أنا دقيق وبتعلم بسرعة.",
+  "sterke punten = نقاط القوة. nauwkeurig = دقيق، snel = بسرعة.",
+  ["ik ben","sterk","goed in","ik leer"],["sterk","nauwkeurig","leer","snel","goed"]],
+ ["En wat is een zwak punt van u?",
+  "وإيه نقطة ضعفك؟",
+  "Soms heb ik moeite met Nederlands, maar ik oefen elke dag.",
+  "أحياناً بلاقي صعوبة في الهولندي، بس بتدرب كل يوم.",
+  "zwak punt = نقطة ضعف. moeite met = صعوبة في. الحل بعد maar.",
+  ["ik heb moeite","zwak","soms","maar ik"],["zwak","moeite","maar","oefen"]],
+ ["Hoeveel ervaring heeft u?",
+  "عندك كام سنة خبرة؟",
+  "Ik heb vijf jaar ervaring als ingenieur.",
+  "عندي خمس سنين خبرة كمهندس.",
+  "الخبرة: Ik heb + عدد + jaar ervaring als + الوظيفة.",
+  ["jaar ervaring","ervaring","ik heb"],["ervaring","jaar","heb"]],
+ ["Bent u flexibel met werktijden?",
+  "انت مرن في مواعيد الشغل؟",
+  "Ja, ik ben flexibel.",
+  "أيوه، أنا مرن.",
+  "سؤال بـ Bent u...؟ (رسمي). الرد: Ja, ik ben flexibel.",
+  ["ja","flexibel","nee","natuurlijk"],["ja","flexibel","nee","zeker"]],
+ ["Wanneer kunt u beginnen?",
+  "تقدر تبدأ إمتى؟",
+  "Ik kan volgende maand beginnen.",
+  "أقدر أبدأ الشهر الجاي.",
+  "volgende maand = الشهر الجاي. kunnen = يقدر.",
+  ["volgende maand","ik kan","direct","begin"],["volgende","maand","kan","begin"]],
+ ["Bedankt voor uw komst. We bellen u volgende week.",
+  "شكراً على مجيئك. هنتصل بيك الأسبوع الجاي.",
+  "Bedankt voor het gesprek. Ik wacht op uw bericht.",
+  "شكراً على المقابلة. هستنى رسالتكم.",
+  "الختام المهذب: Bedankt voor het gesprek + Ik wacht op uw bericht.",
+  ["dank","bedankt","wacht","tot","gesprek"],["dank","bedankt","wacht","gesprek","bericht"]]
+]},
+
+{ key:"collega", ar:"كلام صغير مع زميل", nl:"Kletspraatje met een collega", lv:"A2", ic:"☕", t:[
+ ["Hoi! Hoe was je weekend?",
+  "أهلاً! كان الويكند إزاي؟",
+  "Het was leuk, ik ben naar de stad geweest.",
+  "كان حلو، رحت المدينة.",
+  "الحكاية عن حاجة عدت: ik ben ... geweest (الماضي).",
+  ["het was","goed","leuk","rustig","ik ben"],["was","leuk","goed","ben"]],
+ ["Wat heb je gedaan?",
+  "عملت إيه؟",
+  "Ik heb boodschappen gedaan en een film gekeken.",
+  "عملت مشتريات واتفرجت على فيلم.",
+  "الماضي: ik heb + التصريف + gedaan / gekeken (الفعل في الآخر).",
+  ["ik heb","gedaan","geweest","gekocht","gekeken"],["heb","gedaan","gekeken","gekocht"]],
+ ["Klinkt goed. Ga je dit weekend iets leuks doen?",
+  "حلو. هتعمل حاجة حلوة الويكند ده؟",
+  "Ja, ik ga met vrienden eten.",
+  "أيوه، هروح أكل مع أصحابي.",
+  "الخطة: ik ga + فعل. met vrienden = مع أصحابي.",
+  ["ik ga","ja","nee","misschien"],["ga","ja","nee","misschien","vrienden"]],
+ ["Gezellig! Hoe gaat het met je Nederlands?",
+  "جميل! الهولندي بتاعك ماشي إزاي؟",
+  "Het gaat steeds beter, ik oefen elke dag.",
+  "بيتحسن كل مرة، بتدرب كل يوم.",
+  "steeds beter = أحسن وأحسن. elke dag = كل يوم.",
+  ["het gaat","beter","ik oefen","ik leer"],["gaat","beter","oefen","leer"]],
+ ["Echt waar? Dat hoor ik graag.",
+  "بجد؟ بحب أسمع ده.",
+  "Dank je, ik probeer veel te praten.",
+  "شكراً، بحاول أتكلم كتير.",
+  "probeer = أحاول. veel = كتير.",
+  ["dank","ik probeer","ja","veel"],["dank","probeer","veel","praten"]],
+ ["Zullen we samen koffie drinken in de pauze?",
+  "نشرب قهوة مع بعض في البريك؟",
+  "Ja, graag! Tot in de pauze.",
+  "أيوه، بحب! أشوفك في البريك.",
+  "العرض: Zullen we ...? والرد: Ja, graag!",
+  ["ja","graag","goed","koffie","tot"],["ja","graag","koffie","pauze","tot"]],
+ ["Top, tot straks!",
+  "تمام، أشوفك بعدين!",
+  "Tot straks!",
+  "أشوفك بعدين!",
+  "tot straks = لوقت قريب (نفس اليوم).",
+  ["tot straks","tot","doei","dag"],["tot","straks","doei","dag"]]
+]}
+];
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const arNum = n => String(n).replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[+d]);
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem('sm_best')||'{}'); }catch(e){ return {}; } },
+  set(k,v){ const m=this.get(); if(!m[k]||m[k]<v){ m[k]=v; try{localStorage.setItem('sm_best',JSON.stringify(m));}catch(e){} } }
+};
+
+const state = { sc:null, idx:0, res:[], listening:false, rate:1, typing:false, micGranted:false, busy:false };
+let nlVoice = null, recog = null;
+
+/* ---------- voice out ---------- */
+function pickVoice(){
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  nlVoice = vs.find(v => /nl[-_]NL/i.test(v.lang)) || vs.find(v => /^nl/i.test(v.lang)) || null;
+}
+if('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function speak(text, rate, onend){
+  if(!('speechSynthesis' in window)){ if(onend) onend(); return; }
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'nl-NL';
+    u.rate = rate || state.rate;
+    u.pitch = 1;
+    if(nlVoice) u.voice = nlVoice;
+    if(onend) u.onend = onend;
+    speechSynthesis.speak(u);
+  }catch(e){ if(onend) onend(); }
+}
+
+/* ---------- matching ---------- */
+function norm(s){
+  return (s||'').toLowerCase()
+    .replace(/[.,!?;:"'()\[\]\-–—]/g,' ')
+    .replace(/[àáâä]/g,'a').replace(/[éèêë]/g,'e').replace(/[íìîï]/g,'i')
+    .replace(/[óòôö]/g,'o').replace(/[úùûü]/g,'u').replace(/ç/g,'c')
+    .replace(/\s+/g,' ').trim();
+}
+function hasPhrase(t, a){
+  if(!a) return false;
+  if(a.length <= 3) return (' '+t+' ').indexOf(' '+a+' ') !== -1;
+  return t.indexOf(a) !== -1;
+}
+function evaluate(text, turn){
+  const t = norm(text);
+  if(!t) return { ok:false, ratio:0 };
+  for(const a of turn[5]){ if(hasPhrase(t, norm(a))) return { ok:true, exact:true, ratio:1 }; }
+  const kws = turn[6].map(norm).filter(Boolean);
+  const words = ' '+t+' ';
+  const hit = kws.filter(k => words.indexOf(' '+k+' ') !== -1 || (k.length>4 && t.indexOf(k)!==-1)).length;
+  const ratio = kws.length ? hit/kws.length : 0;
+  return { ok: hit >= 1 && ratio >= 0.34, ratio, hit };
+}
+
+/* ---------- speech in ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const micOK = !!SR;
+
+function startListen(){
+  if(!micOK){ showTyping('المتصفح ده مش بيدعم المايك، اكتب ردك تحت'); return; }
+  if(state.listening) return;
+  try{
+    recog = new SR();
+    recog.lang = 'nl-NL';
+    recog.interimResults = true;
+    recog.continuous = false;
+    recog.maxAlternatives = 3;
+    let finalText = '';
+    recog.onstart = () => { state.micGranted = true; };
+    recog.onresult = ev => {
+      let interim = '';
+      for(let i = ev.resultIndex; i < ev.results.length; i++){
+        const r = ev.results[i];
+        if(r.isFinal) finalText += r[0].transcript + ' ';
+        else interim += r[0].transcript + ' ';
+      }
+      setHint('بسمعك: ' + (interim || finalText), true);
+    };
+    recog.onerror = ev => {
+      stopListenUI();
+      if(ev.error === 'not-allowed' || ev.error === 'service-not-allowed'){
+        showTyping('المايك مش مسموح. اسمح للموقع بالمايك من إعدادات المتصفح، أو اكتب ردك تحت');
+      } else if(ev.error === 'no-speech'){
+        setHint('مسمعتش حاجة. دوس المايك وجرب تاني');
+      } else if(ev.error === 'network'){
+        setHint('النت قطع السماع. جرب تاني أو اكتب ردك');
+      } else {
+        setHint('حصلت مشكلة في السماع، جرب تاني أو اكتب');
+      }
+    };
+    recog.onend = () => {
+      stopListenUI();
+      const txt = finalText.trim();
+      if(txt) handleAnswer(txt);
+      else if(state.listening) setHint('مسمعتش حاجة. دوس المايك وجرب تاني');
+    };
+    recog.start();
+    state.listening = true;
+    $('#micBtn').classList.add('listening');
+    $('#wave').classList.add('on'); $('#wave2').classList.add('on');
+    setHint('بتسمعك... اتكلم بالهولندي', true);
+  }catch(e){
+    stopListenUI();
+    showTyping('المايك مش شغال هنا، اكتب ردك تحت');
+  }
+}
+function stopListen(){
+  if(recog){ try{ recog.stop(); }catch(e){} }
+  stopListenUI();
+}
+function stopListenUI(){
+  state.listening = false;
+  $('#micBtn').classList.remove('listening');
+  $('#wave').classList.remove('on'); $('#wave2').classList.remove('on');
+}
+function setHint(t, live){ const h=$('#hintline'); h.textContent=t; h.className='hintline'+(live?' live':''); }
+function showTyping(msg){
+  state.typing = true;
+  $('#typebar').classList.add('show');
+  $('#switchInput').textContent = micOK ? 'استخدم المايك' : 'المايك مش مدعوم هنا';
+  if(msg) setHint(msg);
+}
+function hideTyping(){
+  state.typing = false;
+  $('#typebar').classList.remove('show');
+  $('#switchInput').textContent = 'أكتب بدل المايك';
+  setHint('دوس على المايك ورد بالهولندي');
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  const best = store.get();
+  const doneCount = SC.filter(s => (best[s.key]||0) >= 60).length;
+  $('#homeProgress').textContent = 'خلصت ' + arNum(doneCount) + ' من ' + arNum(SC.length) + ' مواقف';
+  $('#cards').innerHTML = SC.map((s,i) => {
+    const p = best[s.key]||0;
+    return '<button class="card" data-i="'+i+'">'
+      + '<div class="ic">'+s.ic+'</div>'
+      + '<div class="meta"><b>'+s.ar+'</b><span class="nl">'+s.nl+' · '+arNum(s.t.length)+' جمل</span></div>'
+      + '<div class="side"><span class="lvl">'+s.lv+'</span>'
+      + (p>=60 ? '<span class="done">'+arNum(p)+'٪</span>' : '')
+      + '</div></button>';
+  }).join('');
+  document.querySelectorAll('.card').forEach(b => b.onclick = () => startScenario(+b.dataset.i));
+}
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $('#'+id).classList.add('active');
+  window.scrollTo({top:0});
+}
+
+/* ---------- conversation ---------- */
+function startScenario(i){
+  state.sc = SC[i]; state.idx = 0; state.res = []; state.rate = 1;
+  $('#thread').innerHTML = '';
+  $('#chatTitle').textContent = state.sc.ar;
+  $('#chatSub').textContent = state.sc.nl + ' · ' + state.sc.lv;
+  hideTyping();
+  show('chat');
+  askTurn();
+}
+function updateHud(){
+  const total = state.sc.t.length;
+  const done = state.res.length;
+  const ok = state.res.filter(r => r.ok).length;
+  $('#bar').style.width = Math.round(done/total*100) + '%';
+  $('#scoreChip').textContent = 'صح ' + arNum(ok) + ' من ' + arNum(done);
+}
+function bubbleApp(turn, n){
+  const el = document.createElement('div');
+  el.className = 'msg app';
+  el.innerHTML = '<div class="nl"></div>'
+    + '<div class="sub">جملة ' + arNum(n) + ' من ' + arNum(state.sc.t.length) + '</div>'
+    + '<div class="tools">'
+    + '<button class="tbtn" data-act="say">🔊 اسمعها</button>'
+    + '<button class="tbtn ghost" data-act="slow">أبطأ</button>'
+    + '<button class="tbtn ghost" data-act="ar">المعنى</button>'
+    + '</div><div class="arline"></div>';
+  el.querySelector('.nl').textContent = turn[0];
+  el.querySelector('.arline').textContent = turn[1];
+  el.querySelector('[data-act="say"]').onclick = () => speak(turn[0], 1);
+  el.querySelector('[data-act="slow"]').onclick = () => speak(turn[0], 0.68);
+  el.querySelector('[data-act="ar"]').onclick = e => {
+    el.querySelector('.arline').classList.toggle('show');
+  };
+  return el;
+}
+function askTurn(){
+  if(state.idx >= state.sc.t.length){ return showResult(); }
+  const turn = state.sc.t[state.idx];
+  const thread = $('#thread');
+  thread.appendChild(bubbleApp(turn, state.idx+1));
+  thread.scrollTop = thread.scrollHeight;
+  updateHud();
+  setHint('بسمعك بعد الجملة...');
+  speak(turn[0], 1, () => {
+    if(state.micGranted && !state.typing && !state.busy) setTimeout(() => { if(!state.busy && !state.listening) startListen(); }, 350);
+    else setHint('دوس على المايك ورد بالهولندي');
+  });
+}
+function handleAnswer(text){
+  if(state.busy) return;
+  state.busy = true;
+  const turn = state.sc.t[state.idx];
+  const r = evaluate(text, turn);
+  const thread = $('#thread');
+
+  const ub = document.createElement('div');
+  ub.className = 'msg user' + (r.ok ? '' : ' bad');
+  ub.innerHTML = '<div class="nl"></div><div class="sub"></div>';
+  ub.querySelector('.nl').textContent = text;
+  ub.querySelector('.sub').textContent = r.ok ? '✓ إجابتك' : '✗ إجابتك';
+  thread.appendChild(ub);
+
+  state.res.push({ q: turn[0], a: turn[2], ok: r.ok, said: text, tip: turn[4] });
+
+  if(r.ok){
+    const fb = document.createElement('div');
+    fb.className = 'fb ok';
+    fb.innerHTML = '<b>صح! 👏</b> <span class="why"></span>';
+    fb.querySelector('.why').textContent = r.exact
+      ? 'الجملة سليمة.'
+      : 'المعنى وصل، وده المهم في المحادثة. الصيغة الكاملة: ' + turn[2];
+    thread.appendChild(fb);
+    speak(r.exact ? 'Goed zo!' : 'Goed, prima!', 1);
+    thread.scrollTop = thread.scrollHeight;
+    setTimeout(() => { state.busy = false; state.idx++; askTurn(); }, 1500);
+  } else {
+    const fb = document.createElement('div');
+    fb.className = 'fb warn';
+    fb.innerHTML = '<b>محتاج تعديل</b>'
+      + '<div class="ex"></div>'
+      + '<div class="why"></div>'
+      + '<div class="row">'
+      + '<button class="tbtn" data-act="say">🔊 اسمع الصح</button>'
+      + '<button class="tbtn" data-act="slow">أبطأ</button>'
+      + '<button class="tbtn" data-act="next">التالي ←</button>'
+      + '</div>';
+    fb.querySelector('.ex').textContent = turn[2];
+    fb.querySelector('.why').textContent = turn[4];
+    fb.querySelector('[data-act="say"]').onclick = () => speak(turn[2], 1);
+    fb.querySelector('[data-act="slow"]').onclick = () => speak(turn[2], 0.68);
+    fb.querySelector('[data-act="next"]').onclick = () => { state.busy = false; state.idx++; askTurn(); };
+    thread.appendChild(fb);
+    thread.scrollTop = thread.scrollHeight;
+    speak(turn[2], 0.95);
+    state.busy = false;   // let him tap التالي
+  }
+  updateHud();
+}
+
+/* ---------- result ---------- */
+function showResult(){
+  const total = state.res.length;
+  const ok = state.res.filter(r => r.ok).length;
+  const pct = total ? Math.round(ok/total*100) : 0;
+  store.set(state.sc.key, pct);
+  $('#ringNum').textContent = arNum(pct) + '٪';
+  const C = 414.7;
+  $('#ringFill').style.transition = 'stroke-dashoffset .8s ease';
+  $('#ringFill').style.strokeDashoffset = String(C - C*pct/100);
+  $('#stOk').textContent = arNum(ok);
+  $('#stBad').textContent = arNum(total-ok);
+  $('#stTotal').textContent = arNum(total);
+  $('#resTitle').textContent = pct >= 80 ? 'ممتاز! الموقف ده تمام' : (pct >= 50 ? 'كويس، محتاج شوية تدريب' : 'يلا نجرب تاني');
+  $('#resLine').textContent = 'كلمت ' + arNum(ok) + ' من ' + arNum(total) + ' صح في «' + state.sc.ar + '». '
+    + (pct >= 80 ? 'جرّب موقف جديد أو أعد ده بسرعة أعلى.' : 'أعد الموقف وخلي بالك من التصحيحات اللي تحت.');
+  $('#review').innerHTML = state.res.map(r =>
+    '<div class="rev ' + (r.ok?'ok':'bad') + '">'
+    + '<div class="q">' + r.q.replace(/</g,'&lt;') + (r.ok?'<span class="tag">صح</span>':'<span class="tag">تعديل</span>') + '</div>'
+    + '<div class="a">الصح: ' + r.a.replace(/</g,'&lt;') + '</div>'
+    + '</div>'
+  ).join('');
+  show('result');
+}
+
+/* ---------- wiring ---------- */
+$('#backBtn').onclick = () => { try{speechSynthesis.cancel();}catch(e){} stopListen(); renderHome(); show('home'); };
+$('#micBtn').onclick = () => { if(state.busy) return; if(state.listening) stopListen(); else { hideTyping(); startListen(); } };
+$('#switchInput').onclick = () => { if(state.typing) { hideTyping(); } else { stopListen(); showTyping('اكتب ردك بالهولندي واضغط ابعت'); $('#typeInput').focus(); } };
+$('#sendBtn').onclick = sendTyped;
+$('#typeInput').addEventListener('keydown', e => { if(e.key === 'Enter') sendTyped(); });
+function sendTyped(){
+  const v = $('#typeInput').value.trim();
+  if(!v) return;
+  $('#typeInput').value = '';
+  handleAnswer(v);
+}
+$('#againBtn').onclick = () => startScenario(SC.findIndex(s => s.key === state.sc.key));
+$('#nextBtn').onclick = () => {
+  const i = SC.findIndex(s => s.key === state.sc.key);
+  startScenario((i+1) % SC.length);
+};
+$('#homeBtn').onclick = () => { renderHome(); show('home'); };
+
+renderHome();
+</script>
+</body>
+</html>
