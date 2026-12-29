@@ -842,11 +842,12 @@ function handleAnswer(text){
     fb.querySelector('.why').textContent = turn[4];
     fb.querySelector('[data-act="say"]').onclick = () => speak(turn[2], 1);
     fb.querySelector('[data-act="slow"]').onclick = () => speak(turn[2], 0.68);
-    fb.querySelector('[data-act="next"]').onclick = () => { state.busy = false; state.idx++; askTurn(); };
+    fb.querySelector('[data-act="next"]').onclick = () => { state.busy = false; hideTyping(); state.idx++; askTurn(); };
     thread.appendChild(fb);
     thread.scrollTop = thread.scrollHeight;
     speak(turn[2], 0.95);
-    state.busy = false;   // let him tap التالي
+    state.busy = true;    // wait for التالي so the same turn is not answered twice
+    setHint('دوس «التالي ←» ونكمّل');
   }
   updateHud();
 }
