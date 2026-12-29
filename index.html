@@ -80,7 +80,7 @@ button{font-family:inherit; cursor:pointer; border:0; background:none; color:inh
 .progress{height:6px; background:#E9E4DA; border-radius:99px; margin-top:9px; overflow:hidden}
 .progress i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:99px; transition:width .35s ease}
 
-.thread{flex:1; padding:16px 12px 8px; display:flex; flex-direction:column; gap:10px; overflow-y:auto}
+.thread{flex:1; padding:16px 12px 8px; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; overflow-y:auto}
 .msg{max-width:88%; border-radius:16px; padding:10px 13px; font-size:15px; animation:pop .22s ease}
 @keyframes pop{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
 .msg.app{align-self:flex-start; background:var(--surface); border:1px solid var(--line); border-bottom-right-radius:6px}
@@ -127,7 +127,7 @@ button{font-family:inherit; cursor:pointer; border:0; background:none; color:inh
 .hintline{font-size:12.5px; color:var(--muted); text-align:center; margin-top:8px; min-height:18px}
 .hintline.live{color:var(--accent); font-weight:600}
 .wave{display:flex; gap:3px; align-items:flex-end; height:26px}
-.wave i{width:3px; background:var(--orange); border-radius:2px; height:6px; opacity:.35}
+.wave i{width:3px; background:var(--orange); border-radius:2px; height:6px; opacity:0; transition:opacity .2s}
 .wave.on i{animation:wv .9s ease-in-out infinite; opacity:1}
 .wave.on i:nth-child(2){animation-delay:.12s}
 .wave.on i:nth-child(3){animation-delay:.24s}
@@ -765,7 +765,7 @@ function updateHud(){
   const done = state.res.length;
   const ok = state.res.filter(r => r.ok).length;
   $('#bar').style.width = Math.round(done/total*100) + '%';
-  $('#scoreChip').textContent = arNum(ok) + ' / ' + arNum(done);
+  $('#scoreChip').textContent = 'صح ' + arNum(ok) + ' من ' + arNum(done);
 }
 function bubbleApp(turn, n){
   const el = document.createElement('div');
