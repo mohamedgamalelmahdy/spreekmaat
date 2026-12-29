@@ -65,7 +65,7 @@ button{font-family:inherit; cursor:pointer; border:0; background:none; color:inh
 .footnote{text-align:center; color:var(--muted); font-size:12px; padding:0 8px 30px; line-height:1.7}
 
 /* ---------- chat ---------- */
-#chat{display:none; min-height:100dvh; flex-direction:column}
+#chat{display:none; height:100dvh; overflow:hidden; flex-direction:column}
 #chat.active{display:flex}
 .topbar{
   position:sticky; top:0; z-index:5; background:rgba(246,244,239,.92); backdrop-filter:blur(10px);
@@ -80,7 +80,7 @@ button{font-family:inherit; cursor:pointer; border:0; background:none; color:inh
 .progress{height:6px; background:#E9E4DA; border-radius:99px; margin-top:9px; overflow:hidden}
 .progress i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:99px; transition:width .35s ease}
 
-.thread{flex:1; padding:16px 12px 8px; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; overflow-y:auto}
+.thread{flex:1 1 auto; min-height:0; padding:16px 12px 10px; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; overflow-y:auto; overscroll-behavior:contain}
 .msg{max-width:88%; border-radius:16px; padding:10px 13px; font-size:15px; animation:pop .22s ease}
 @keyframes pop{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
 .msg.app{align-self:flex-start; background:var(--surface); border:1px solid var(--line); border-bottom-right-radius:6px}
@@ -105,7 +105,8 @@ button{font-family:inherit; cursor:pointer; border:0; background:none; color:inh
 
 /* composer */
 .composer{
-  position:sticky; bottom:0; background:linear-gradient(to top, var(--bg) 72%, rgba(246,244,239,.6));
+  flex:0 0 auto;
+  position:relative; bottom:0; background:linear-gradient(to top, var(--bg) 72%, rgba(246,244,239,.6));
   padding:8px 12px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid transparent;
 }
 .micwrap{display:flex; align-items:center; gap:14px; justify-content:center}
