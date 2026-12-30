@@ -658,7 +658,7 @@ function evaluate(text, turn){
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const micOK = !!SR;
 
-function startListen(){
+function startListen(auto){
   if(!micOK){ showTyping('المتصفح ده مش بيدعم المايك، اكتب ردك تحت'); return; }
   if(state.listening) return;
   try{
@@ -681,7 +681,8 @@ function startListen(){
     recog.onerror = ev => {
       stopListenUI();
       if(ev.error === 'not-allowed' || ev.error === 'service-not-allowed'){
-        showTyping('المايك مش مسموح. اسمح للموقع بالمايك من إعدادات المتصفح، أو اكتب ردك تحت');
+        if(auto) setHint('دوس على المايك ورد بالهولندي');
+        else showTyping('المايك مش مسموح. اسمح للموقع بالمايك من إعدادات المتصفح، أو اكتب ردك تحت');
       } else if(ev.error === 'no-speech'){
         setHint('مسمعتش حاجة. دوس المايك وجرب تاني');
       } else if(ev.error === 'network'){
@@ -796,7 +797,7 @@ function askTurn(){
   updateHud();
   setHint('بسمعك بعد الجملة...');
   speak(turn[0], 1, () => {
-    if(state.micGranted && !state.typing && !state.busy) setTimeout(() => { if(!state.busy && !state.listening) startListen(); }, 350);
+    if(state.micGranted && !state.typing && !state.busy) setTimeout(() => { if(!state.busy && !state.listening) startListen(true); }, 350);
     else setHint('دوس على المايك ورد بالهولندي');
   });
 }
